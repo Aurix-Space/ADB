@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "universal-android-adb": {
+      "command": "C:\\FULL\\PATH\\TO\\PROJECT\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "adb_mcp.server"],
+      "cwd": "C:\\FULL\\PATH\\TO\\PROJECT"
+    }
+  }
+}
