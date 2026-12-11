@@ -1,8 +1,9 @@
-# Universal Android ADB — Phase 1 Complete Diagnostic MCP
+# Universal Android ADB — Local MCP + Phase 2 foundation
 
-A cross-platform **local, read-only** Android ADB diagnostic MCP server.
-It is designed for a user's own computer and supports multiple attached
-Android devices through explicit device selection.
+A cross-platform **read-only** Android ADB diagnostic MCP server.
+The local MCP server supports multiple attached Android devices through
+explicit device selection. Phase 2 infrastructure is being built separately
+for authenticated remote orchestration.
 
 ## Included 11 MCP tools
 1. `list_devices`
@@ -49,12 +50,34 @@ pass the exact `device_id` shown by `list_devices` to each diagnostic tool.
 Serial values are transient tool inputs; do not publish diagnostic output
 containing identifiers.
 
+## Phase 2 infrastructure
+A separate Supabase project has been provisioned for ADB bridge metadata:
+`dkdzcdrxvchmlzxvfvfh` (region: ap-south-1).
+The first database migration creates a private `adb_private` schema with:
+- device registry and hashed device identifiers
+- expiring pairing-code records
+- expiring/revocable bridge credential hashes
+- a bounded, read-only diagnostic job queue
+- minimal audit events
+
+The schema is private, RLS is enabled on every table, and direct
+`anon`/ `authenticated` table access is revoked. Server-side access is
+reserved for `service_role`; never expose that key in a desktop client,
+repository, browser bundle, or public logs.
+
+**Phase 2 is not yet complete or publicly enabled.** The hosted Streamable
+HTTP MCP authentication layer, pairing API, bridge agent, job claim/result
+protocol, revocation flow, installer packaging, end-to-end tests, and
+ChatGPT app publication still need implementation and verification. The
+existing Vercel health endpoint is not a working remote MCP endpoint.
+
 ## Privacy and safety
-- No phone data is uploaded to a cloud service by this code.
-- No device diagnostic results are persisted by this MCP server.
+- Local Phase 1 sends no phone data to a cloud service.
 - Only fixed read-only diagnostic commands are implemented.
-- There is no arbitrary shell passthrough and no write/flash/root/unlock tools.
-- Avoid sharing full serial numbers, logs with personal data, or screenshots
+- There is no arbitrary shell passthrough and no device write/flash/root/unlock tool.
+- Cloud bridge features must use explicit account pairing, short-lived scoped
+  credentials, per-user isolation, revocation, and minimal telemetry.
+- Avoid sharing serial numbers, logs with personal data, or screenshots
   containing account/device identifiers publicly.
 
 ## Tests
@@ -63,8 +86,7 @@ containing identifiers.
     python -m pytest -q
 
 ## Release status
-This repository currently contains the Phase 1 local MCP implementation,
-not a published ChatGPT app and not a deployed public multi-user service.
-Public access needs a separately designed authenticated HTTPS service and
-per-user local bridge described in `docs/ARCHITECTURE.md`. A repository
-upload alone cannot make a USB-connected phone accessible to ChatGPT web.
+This repository contains the Phase 1 local MCP implementation and Phase 2
+secure database foundation. It is not yet a published ChatGPT app or a
+deployed public multi-user MCP service. A USB-connected phone remains local
+to the computer running ADB; a cloud service cannot access it directly.
