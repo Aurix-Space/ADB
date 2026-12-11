@@ -1,0 +1,13 @@
+[project]
+name = "universal-android-adb"
+version = "0.2.0"
+description = "Read-only cross-platform Android ADB diagnostics MCP server"
+requires-python = ">=3.11"
+dependencies = ["mcp>=1.30,<2.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
